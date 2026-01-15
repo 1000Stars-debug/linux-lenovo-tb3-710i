@@ -406,9 +406,9 @@ static int wmt_conf_patch_get(unsigned char *pPatchName, struct firmware **ppPat
 		return -2;
 	}
 
-	orig_uid = cred->fsuid;
-	orig_gid = cred->fsgid;
-	cred->fsuid = cred->fsgid = 0;
+	orig_uid = from_kuid(&init_user_ns, cred->fsuid);
+	orig_gid = from_kgid(&init_user_ns, cred->fsgid);
+	cred->fsuid = cred->fsgid = GLOBAL_ROOT_GID;
 
 	set_fs(get_ds());
 

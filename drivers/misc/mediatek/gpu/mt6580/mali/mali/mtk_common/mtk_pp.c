@@ -396,7 +396,7 @@ void MTKPP_Init(void)
 	{
 		if (i != mtk_pp_register_tabls[i].uid)
 		{
-			_MTKPP_DEBUG_LOG("%s: index(%d) != tabel_uid(%d)", __func__, i, mtk_pp_register_tabls[i].uid);
+			_MTKPP_DEBUG_LOG("%s: index(%d) != tabel_uid(%u)", __func__, i, mtk_pp_register_tabls[i].uid);
 			goto err_out;
 		}
 		

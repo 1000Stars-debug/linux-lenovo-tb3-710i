@@ -193,7 +193,7 @@ int firmware_download(char *filename, MTK_WCN_HIF_SDIO_CLTCTX cltCtx)
 	orgfsuid = cred->fsuid;
 	orgfsgid = cred->fsgid;
 	/* change to superuser */
-	cred->fsuid = cred->fsgid = 0;
+	cred->fsuid = cred->fsgid = GLOBAL_ROOT_GID;
 
 	orgfs = get_fs();
 	set_fs(get_ds());

@@ -659,7 +659,7 @@ static int __init mtkts6311_init(void)
 		entry = proc_create("tz6311", S_IRUGO | S_IWUSR | S_IWGRP, mtkts6311_dir, &mtkts6311_fops);
 		if (entry) {
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 10, 0)
-            proc_set_user(entry, 0, 1000);
+            proc_set_user(entry, GLOBAL_ROOT_UID, make_kgid(&init_user_ns, 1000));
 #else
             entry->gid = 1000;
 #endif

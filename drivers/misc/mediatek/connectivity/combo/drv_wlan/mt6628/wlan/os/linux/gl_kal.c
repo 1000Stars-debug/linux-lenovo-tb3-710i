@@ -783,17 +783,17 @@ WLAN_STATUS kalFirmwareOpen(IN P_GLUE_INFO_T prGlueInfo)
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(2, 6, 29))
 	orgfsuid = current->fsuid;
 	orgfsgid = current->fsgid;
-	current->fsuid = current->fsgid = 0;
+	current->fsuid = current->fsgid = GLOBAL_ROOT_GID;
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 35))
 	struct cred *cred = (struct cred *)get_current_cred();
 	orgfsuid = cred->fsuid;
 	orgfsgid = cred->fsgid;
-	cred->fsuid = cred->fsgid = 0;
+	cred->fsuid = cred->fsgid = GLOBAL_ROOT_GID;
 #else
 	struct cred *cred = get_task_cred(current);
 	orgfsuid = cred->fsuid;
 	orgfsgid = cred->fsgid;
-	cred->fsuid = cred->fsgid = 0;
+	cred->fsuid = cred->fsgid = GLOBAL_ROOT_GID;
 #endif
 
 	ASSERT(prGlueInfo);

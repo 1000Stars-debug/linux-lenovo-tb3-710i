@@ -816,17 +816,17 @@ WLAN_STATUS kalFirmwareOpen(IN P_GLUE_INFO_T prGlueInfo)
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(2, 6, 29))
 	orgfsuid = current->fsuid;
 	orgfsgid = current->fsgid;
-	current->fsuid = current->fsgid = 0;
+	current->fsuid = current->fsgid = GLOBAL_ROOT_GID;
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 35))
 	struct cred *cred = (struct cred *)get_current_cred();
-	orgfsuid = cred->fsuid;
-	orgfsgid = cred->fsgid;
-	cred->fsuid = cred->fsgid = 0;
+	orgfsuid = from_kuid(&init_user_ns, cred->fsuid);
+	orgfsgid = from_kgid(&init_user_ns, cred->fsgid);
+	cred->fsuid = GLOBAL_ROOT_UID; cred->fsgid = GLOBAL_ROOT_GID;
 #else
 	struct cred *cred = get_task_cred(current);
-	orgfsuid = cred->fsuid;
-	orgfsgid = cred->fsgid;
-	cred->fsuid = cred->fsgid = 0;
+	orgfsuid = from_kuid(&init_user_ns, cred->fsuid);
+	orgfsgid = from_kgid(&init_user_ns, cred->fsgid);
+	cred->fsuid = GLOBAL_ROOT_UID; cred->fsgid = GLOBAL_ROOT_GID;
 #endif
 
 	ASSERT(prGlueInfo);
@@ -896,8 +896,8 @@ error_open:
 	current->fsuid = orgfsuid;
 	current->fsgid = orgfsgid;
 #else
-	cred->fsuid = orgfsuid;
-	cred->fsgid = orgfsgid;
+	cred->fsuid = make_kuid(&init_user_ns, orgfsuid);
+	cred->fsgid = make_kgid(&init_user_ns, orgfsgid);
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 35))
 	put_cred(cred);
 #endif
@@ -937,8 +937,8 @@ WLAN_STATUS kalFirmwareClose(IN P_GLUE_INFO_T prGlueInfo)
 #else
 			struct cred *cred = get_task_cred(current);
 #endif
-			cred->fsuid = orgfsuid;
-			cred->fsgid = orgfsgid;
+			cred->fsuid = make_kuid(&init_user_ns, orgfsuid);
+			cred->fsgid = make_kgid(&init_user_ns, orgfsgid);
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 35))
 			put_cred(cred);
 #endif

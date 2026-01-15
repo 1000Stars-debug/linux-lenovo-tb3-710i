@@ -1685,27 +1685,32 @@ INT32 wmt_dev_patch_get(PUINT8 pPatchName, osal_firmware * *ppPatch, INT32 padSz
 		return -2;
 	}
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 29))
-	orig_uid = cred->fsuid;
-	orig_gid = cred->fsgid;
-	cred->fsuid = cred->fsgid = 0;
+    /* Save original IDs as integers using from_kuid */
+    orig_uid = from_kuid(&init_user_ns, cred->fsuid);
+    orig_gid = from_kgid(&init_user_ns, cred->fsgid);
+
+    /* Set current IDs to Root using the proper structure constants */
+    cred->fsuid = GLOBAL_ROOT_UID;
+    cred->fsgid = GLOBAL_ROOT_GID;
 #else
-	orig_uid = current->fsuid;
-	orig_gid = current->fsgid;
-	current->fsuid = current->fsgid = 0;
+    orig_uid = current->fsuid;
+    orig_gid = current->fsgid;
+    current->fsuid = current->fsgid = GLOBAL_ROOT_GID;
 #endif
 
-	set_fs(get_ds());
+    set_fs(get_ds());
 
-	/* load patch file from fs */
-	iRet = wmt_dev_read_file(pPatchName, (const PPUINT8)&pfw->data, 0, padSzBuf);
-	set_fs(orig_fs);
+    /* load patch file from fs */
+    iRet = wmt_dev_read_file(pPatchName, (const PPUINT8)&pfw->data, 0, padSzBuf);
+    set_fs(orig_fs);
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 29))
-	cred->fsuid = orig_uid;
-	cred->fsgid = orig_gid;
+    /* Restore original IDs by converting integers back to structures */
+    cred->fsuid = make_kuid(&init_user_ns, orig_uid);
+    cred->fsgid = make_kgid(&init_user_ns, orig_gid);
 #else
-	current->fsuid = orig_uid;
-	current->fsgid = orig_gid;
+    current->fsuid = orig_uid;
+    current->fsgid = orig_gid;
 #endif
 
 	if (iRet > 0) {

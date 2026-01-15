@@ -523,13 +523,13 @@ INT32 wmt_dev_patch_get(PUINT8 pPatchName, osal_firmware **ppPatch, INT32 padSzB
 		return -2;
 	}
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 29))
-	orig_uid = cred->fsuid;
-	orig_gid = cred->fsgid;
-	cred->fsuid = cred->fsgid = 0;
+	orig_uid = from_kuid(&init_user_ns, cred->fsuid);
+	orig_gid = from_kgid(&init_user_ns, cred->fsgid);
+	cred->fsuid = cred->fsgid = GLOBAL_ROOT_GID;
 #else
 	orig_uid = current->fsuid;
 	orig_gid = current->fsgid;
-	current->fsuid = current->fsgid = 0;
+	current->fsuid = current->fsgid = GLOBAL_ROOT_GID;
 #endif
 
 	set_fs(get_ds());
